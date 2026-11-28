@@ -100,9 +100,61 @@ const postmanTarget: ExportTarget = {
         ),
 };
 
+function apipostApiItem(r: ExportableRequest, index: number) {
+    const header = r.requestHeaders.map((h) => ({
+        key: h.name,
+        value: h.value,
+    }));
+
+    let body: any;
+    if (r.requestBody) {
+        body = {
+            mode: isJsonMime(r.requestMimeType) ? "json" : "raw",
+            parameter: [],
+            raw: r.requestBody,
+            raw_parameter: [],
+            raw_schema: { type: "object" },
+            binary: null,
+        };
+    } else {
+        body = {
+            mode: "none",
+            parameter: [],
+            raw: "",
+            raw_parameter: [],
+            raw_schema: { type: "object" },
+            binary: null,
+        };
+    }
+
+    return {
+        target_id: `api_${index + 1}`,
+        target_type: "api",
+        parent_id: "0",
+        name: `${r.method} ${requestPath(r.url)}`,
+        version: 0,
+        sort: (index + 1) * 1000,
+        description: "",
+        method: r.method,
+        url: r.url,
+        mark_id: "",
+        protocol: "http/1.1",
+        request: {
+            query: [],
+            body,
+            auth: { type: "inherit" },
+        },
+        response: [],
+        attribute_info: {},
+        tags: [],
+        is_force: 0,
+    };
+}
+
 const apipostTarget: ExportTarget = {
     id: "apipost",
     label: "ApiPost",
+    icon: "/apipost.svg",
     filenameSuffix: ".apipost_collection.json",
     collectionName: (requests) =>
         requests.length === 1
@@ -111,14 +163,29 @@ const apipostTarget: ExportTarget = {
     build: (requests, collectionName) =>
         JSON.stringify(
             {
-                info: {
-                    name: collectionName,
-                    schema: "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+                project_id: "0",
+                name: collectionName,
+                intro: "",
+                global: {
+                    envs: [],
+                    servers: [],
+                    global_vars: {},
+                    global_param: {},
+                    codes: [],
+                    marks: [],
+                    attributes: [],
+                    mock_custom_rules: [],
+                    db_link: [],
+                    describe_library: [],
+                    custom_func: [],
                 },
-                item: requests.map(postmanItem),
+                models: [],
+                apis: requests.map(apipostApiItem),
+                samples: [],
+                automated_testings: [],
             },
             null,
-            2,
+            "\t",
         ),
 };
 
