@@ -103,7 +103,6 @@ const postmanTarget: ExportTarget = {
 const apipostTarget: ExportTarget = {
     id: "apipost",
     label: "ApiPost",
-    icon: "/postman.svg",
     filenameSuffix: ".apipost_collection.json",
     collectionName: (requests) =>
         requests.length === 1
