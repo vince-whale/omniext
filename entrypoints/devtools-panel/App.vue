@@ -8,7 +8,7 @@
             <span class="ni__name">Omniext</span>
             <span class="ni__version">v{{ version }}</span>
             <span class="ni__sep">·</span>
-            <span class="ni__panel-name">Network Inspector</span>
+            <span class="ni__panel-name">{{ t('ni-title') }}</span>
           </div>
           <span class="ni__author">{{ author }}</span>
         </div>
@@ -18,7 +18,7 @@
           v-model="search"
           class="ni__search"
           type="search"
-          placeholder="Filter by URL, method, status, mime…"
+          :placeholder="t('ni-filter-placeholder')"
           spellcheck="false"
         />
         <div class="ni__type-filter">
@@ -28,10 +28,10 @@
             class="ni__type-chip"
             :class="{ 'ni__type-chip--active': typeFilters.has(t.key) }"
             type="button"
-            :title="t.label"
+            :title="t(t.labelKey)"
             @click="toggleType(t.key)"
           >
-            {{ t.icon }} {{ t.label }}
+            {{ t.icon }} {{ t(t.labelKey) }}
           </button>
         </div>
         <div class="ni__method-filter">
@@ -46,15 +46,15 @@
             {{ m }}
           </button>
         </div>
-        <button class="ni__btn ni__btn--ghost" type="button" @click="clearAll">Clear</button>
-        <button class="ni__btn ni__btn--ghost" type="button" @click="exportPostman(false)">Export all</button>
+        <button class="ni__btn ni__btn--ghost" type="button" @click="clearAll">{{ t('ni-clear') }}</button>
+        <button class="ni__btn ni__btn--ghost" type="button" @click="exportPostman(false)">{{ t('ni-export-all') }}</button>
         <button
           class="ni__btn ni__btn--primary"
           type="button"
           :disabled="!selected"
           @click="exportPostman(true)"
         >
-          Send to Postman
+          {{ t('ni-send-postman') }}
         </button>
       </div>
     </header>
@@ -93,8 +93,8 @@
             <span class="col col--time">{{ formatTime(r.time) }}</span>
           </button>
           <div v-if="filtered.length === 0" class="ni__empty">
-            <p>No requests captured yet.</p>
-            <p class="ni__empty-hint">Open DevTools Network activity, then browse or trigger requests.</p>
+            <p>{{ t('ni-no-requests') }}</p>
+            <p class="ni__empty-hint">{{ t('ni-no-requests-hint') }}</p>
           </div>
         </div>
       </section>
@@ -127,40 +127,40 @@
           <div class="detail__body">
             <template v-if="activeTab === 'overview'">
               <div class="kv-grid">
-                <div class="kv"><span class="kv__k">URL</span><span class="kv__v mono">{{ selected.url }}</span></div>
-                <div class="kv"><span class="kv__k">Method</span><span class="kv__v">{{ selected.method }}</span></div>
-                <div class="kv"><span class="kv__k">Status</span><span class="kv__v">{{ selected.status }} {{ selected.statusText }}</span></div>
-                <div class="kv"><span class="kv__k">MIME</span><span class="kv__v mono">{{ selected.mimeType || '—' }}</span></div>
-                <div class="kv"><span class="kv__k">Type</span><span class="kv__v">{{ selected.resourceType || '—' }}</span></div>
-                <div class="kv"><span class="kv__k">Size</span><span class="kv__v">{{ formatBytes(selected.size) }}</span></div>
-                <div class="kv"><span class="kv__k">Time</span><span class="kv__v">{{ formatTime(selected.time) }}</span></div>
-                <div class="kv"><span class="kv__k">Started</span><span class="kv__v mono">{{ selected.startedDateTime }}</span></div>
+                <div class="kv"><span class="kv__k">{{ t('ni-url') }}</span><span class="kv__v mono">{{ selected.url }}</span></div>
+                <div class="kv"><span class="kv__k">{{ t('ni-method') }}</span><span class="kv__v">{{ selected.method }}</span></div>
+                <div class="kv"><span class="kv__k">{{ t('ni-status') }}</span><span class="kv__v">{{ selected.status }} {{ selected.statusText }}</span></div>
+                <div class="kv"><span class="kv__k">{{ t('ni-mime') }}</span><span class="kv__v mono">{{ selected.mimeType || '—' }}</span></div>
+                <div class="kv"><span class="kv__k">{{ t('ni-type') }}</span><span class="kv__v">{{ selected.resourceType || '—' }}</span></div>
+                <div class="kv"><span class="kv__k">{{ t('ni-size') }}</span><span class="kv__v">{{ formatBytes(selected.size) }}</span></div>
+                <div class="kv"><span class="kv__k">{{ t('ni-time') }}</span><span class="kv__v">{{ formatTime(selected.time) }}</span></div>
+                <div class="kv"><span class="kv__k">{{ t('ni-started') }}</span><span class="kv__v mono">{{ selected.startedDateTime }}</span></div>
               </div>
             </template>
 
             <template v-else-if="activeTab === 'headers'">
               <div class="header-section">
-                <h3>Request headers</h3>
+                <h3>{{ t('ni-request-headers') }}</h3>
                 <div v-if="selected.requestHeaders.length" class="header-list">
                   <div v-for="h in selected.requestHeaders" :key="h.name" class="header-row">
                     <span class="header-name mono">{{ h.name }}</span>
                     <span class="header-value mono">{{ h.value }}</span>
                   </div>
                 </div>
-                <p v-else class="muted">No request headers.</p>
+                <p v-else class="muted">{{ t('ni-no-request-headers') }}</p>
               </div>
               <div class="header-section">
-                <h3>Response headers</h3>
+                <h3>{{ t('ni-response-headers') }}</h3>
                 <div v-if="selected.responseHeaders.length" class="header-list">
                   <div v-for="h in selected.responseHeaders" :key="h.name" class="header-row">
                     <span class="header-name mono">{{ h.name }}</span>
                     <span class="header-value mono">{{ h.value }}</span>
                   </div>
                 </div>
-                <p v-else class="muted">No response headers.</p>
+                <p v-else class="muted">{{ t('ni-no-response-headers') }}</p>
               </div>
               <div v-if="selected.queryString" class="header-section">
-                <h3>Query string</h3>
+                <h3>{{ t('ni-query-string') }}</h3>
                 <pre class="code-block" v-html="highlightCode(selected.queryString, 'text')"></pre>
               </div>
             </template>
@@ -168,24 +168,24 @@
             <template v-else-if="activeTab === 'payload'">
               <div v-if="selected.requestBody" class="code-wrap">
                 <div class="code-toolbar">
-                  <span>Request body</span>
-                  <button class="mini-btn" type="button" @click="copyText(selected.requestBody)">Copy</button>
+                  <span>{{ t('ni-request-body') }}</span>
+                  <button class="mini-btn" type="button" @click="copyText(selected.requestBody)">{{ t('ni-copy') }}</button>
                 </div>
                 <pre class="code-block" v-html="highlightBody(selected.requestBody, selected.requestMimeType, true)"></pre>
               </div>
-              <p v-else class="muted">No request body.</p>
+              <p v-else class="muted">{{ t('ni-no-request-body') }}</p>
             </template>
 
             <template v-else-if="activeTab === 'response'">
-              <div v-if="bodyLoading" class="muted">Loading response body…</div>
+              <div v-if="bodyLoading" class="muted">{{ t('ni-loading-body') }}</div>
               <div v-else-if="selected.responseBody" class="code-wrap">
                 <div class="code-toolbar">
-                  <span>Response body · {{ formatBytes(selected.responseBody.length) }}</span>
-                  <button class="mini-btn" type="button" @click="copyText(selected.responseBody)">Copy</button>
+                  <span>{{ t('ni-response-body') }} · {{ formatBytes(selected.responseBody.length) }}</span>
+                  <button class="mini-btn" type="button" @click="copyText(selected.responseBody)">{{ t('ni-copy') }}</button>
                 </div>
                 <pre class="code-block" v-html="highlightBody(selected.responseBody, selected.mimeType, true)"></pre>
               </div>
-              <p v-else class="muted">No response body (or not yet loaded).</p>
+              <p v-else class="muted">{{ t('ni-no-response-body') }}</p>
             </template>
 
             <template v-else-if="activeTab === 'preview'">
@@ -197,10 +197,10 @@
                   <pre class="code-block" v-html="highlightBody(selected.responseBody, selected.mimeType, true)"></pre>
                 </template>
                 <template v-else-if="selected.responseBody">
-                  <p class="muted">Binary resource ({{ selected.mimeType || 'unknown' }}). Download via "Send to Postman" or copy.</p>
+                  <p class="muted">{{ t('ni-preview-binary', { mime: selected.mimeType || 'unknown' }) }}</p>
                   <pre class="code-block">{{ selected.responseBody.slice(0, 500) }}</pre>
                 </template>
-                <p v-else class="muted">No preview available.</p>
+                <p v-else class="muted">{{ t('ni-no-preview') }}</p>
               </div>
             </template>
 
@@ -213,19 +213,19 @@
                   </span>
                   <span class="timing-value mono">{{ formatTime(Number(value)) }}</span>
                 </div>
-                <div v-if="!Object.keys(selected.timings).length" class="muted">No timing data.</div>
+                <div v-if="!Object.keys(selected.timings).length" class="muted">{{ t('ni-no-timing') }}</div>
               </div>
             </template>
           </div>
 
           <footer class="detail__foot">
-            <button class="ni__btn ni__btn--ghost" type="button" @click="copyCurl">Copy as cURL</button>
-            <button class="ni__btn ni__btn--primary" type="button" @click="exportPostman(true)">Send to Postman</button>
+            <button class="ni__btn ni__btn--ghost" type="button" @click="copyCurl">{{ t('ni-copy-curl') }}</button>
+            <button class="ni__btn ni__btn--primary" type="button" @click="exportPostman(true)">{{ t('ni-send-postman') }}</button>
           </footer>
         </div>
         <div v-else class="detail__placeholder">
           <div class="placeholder-icon">⬢</div>
-          <p>Select a request to inspect headers, payload and response.</p>
+          <p>{{ t('ni-select-request') }}</p>
         </div>
       </aside>
     </main>
@@ -238,7 +238,9 @@
 import { computed, onMounted, ref, watch } from 'vue';
 import { APP_AUTHOR, APP_VERSION } from '@/utils/app';
 import { highlightToLines } from '@/features/code-viewer/highlight';
+import { useLocale } from '@/composables/use-locale';
 
+const { locale, t } = useLocale();
 const version = APP_VERSION;
 const author = APP_AUTHOR;
 const logoUrl = (typeof chrome !== 'undefined' && chrome.runtime) ? chrome.runtime.getURL('/icon/32.png') : '/icon/32.png';
@@ -286,17 +288,17 @@ const METHOD_COLORS: Record<string, string> = {
 const ALL_METHODS = ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'HEAD', 'OPTIONS', 'TRACE', 'CONNECT'];
 
 const TYPE_FILTERS = [
-  { key: 'all', icon: '🌐', label: 'All' },
-  { key: 'xhr', icon: '🔄', label: 'XHR' },
-  { key: 'fetch', icon: '📡', label: 'Fetch' },
-  { key: 'script', icon: '📜', label: 'JS' },
-  { key: 'stylesheet', icon: '🎨', label: 'CSS' },
-  { key: 'image', icon: '🖼️', label: 'Img' },
-  { key: 'font', icon: '🔤', label: 'Font' },
-  { key: 'media', icon: '🎬', label: 'Media' },
-  { key: 'document', icon: '📄', label: 'Doc' },
-  { key: 'websocket', icon: '🔌', label: 'WS' },
-  { key: 'other', icon: '📦', label: 'Other' },
+  { key: 'all', icon: '🌐', labelKey: 'ni-type-all' },
+  { key: 'xhr', icon: '🔄', labelKey: 'ni-type-xhr' },
+  { key: 'fetch', icon: '📡', labelKey: 'ni-type-fetch' },
+  { key: 'script', icon: '📜', labelKey: 'ni-type-js' },
+  { key: 'stylesheet', icon: '🎨', labelKey: 'ni-type-css' },
+  { key: 'image', icon: '🖼️', labelKey: 'ni-type-img' },
+  { key: 'font', icon: '🔤', labelKey: 'ni-type-font' },
+  { key: 'media', icon: '🎬', labelKey: 'ni-type-media' },
+  { key: 'document', icon: '📄', labelKey: 'ni-type-doc' },
+  { key: 'websocket', icon: '🔌', labelKey: 'ni-type-ws' },
+  { key: 'other', icon: '📦', labelKey: 'ni-type-other' },
 ];
 
 function resourceTypeKey(r: NetRequest): string {
